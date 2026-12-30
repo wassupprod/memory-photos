@@ -2,7 +2,7 @@
 
 Un jeu de memory pour les enfants, à jouer sur iPhone, iPad, Android ou ordinateur.
 
-- **Trois thèmes** : vos propres photos, les lettres de l'alphabet (avec option majuscule/minuscule) ou des animaux.
+- **Deux thèmes** : vos propres photos ou des animaux.
 - **De 6 à 20 paires.**
 - **De 1 à 4 joueurs**, avec leurs prénoms et leurs scores.
 - **Fonctionne sans connexion** une fois installé.

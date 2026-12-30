@@ -1,7 +1,7 @@
 {
   "name": "Memory photos",
   "short_name": "Memory",
-  "description": "Le jeu des paires avec vos photos, les lettres de l'alphabet ou des animaux.",
+  "description": "Le jeu des paires avec vos photos ou des animaux.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
