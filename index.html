@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memory photos</title>
+<meta name="description" content="Le jeu des paires avec vos photos, les lettres de l'alphabet ou des animaux.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffd93b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memory">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : un album d'autocollants. Fond jaune soleil, panneaux papier à gros contour encre et ombre dure, dos de cartes en 4 couleurs vives. Un seul thème, par choix. */
+:root{--sun:#ffd93b;--ink:#1d1a4b;--paper:#fffdf5;--coral:#ff5d73;--blue:#3aa8ff;--mint:#22c997;--violet:#9b6bff;
+--display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;--body:"Quicksand","Avenir Next","Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--sun);color:var(--ink);font-family:var(--body);font-weight:500;font-size:17px;line-height:1.4;-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,label.btn{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible,label.btn:focus-within{outline:4px solid var(--violet);outline-offset:3px}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+.sticker{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 6px 0 var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 22px;border:3px solid var(--ink);border-radius:999px;background:var(--paper);box-shadow:3px 4px 0 var(--ink);font-weight:700;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,4px);box-shadow:0 0 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ Écran de préparation ============ -->
+<style>
+#setup{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:
+ radial-gradient(circle at 12% 8%,#fff3a6 0 70px,transparent 71px),
+ radial-gradient(circle at 92% 30%,#ffc94a 0 110px,transparent 111px),
+ radial-gradient(circle at 5% 85%,#ffc94a 0 90px,transparent 91px)}
+.wrap{max-width:640px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:20px}
+.hero{display:flex;align-items:center;gap:14px;padding:6px 4px 0}
+.hero h1{font-size:clamp(40px,11vw,64px);line-height:.95;letter-spacing:.5px}
+.hero h1 span{color:var(--coral);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.fan{position:relative;flex:none;width:96px;height:92px}
+.fan i{position:absolute;width:56px;height:56px;border:3px solid var(--ink);border-radius:14px;box-shadow:2px 3px 0 var(--ink);display:grid;place-items:center;font-style:normal;font-size:28px}
+.fan i:nth-child(1){left:0;top:26px;background:var(--blue);transform:rotate(-14deg)}
+.fan i:nth-child(2){left:38px;top:30px;background:var(--mint);transform:rotate(11deg)}
+.fan i:nth-child(3){left:20px;top:0;background:var(--paper);transform:rotate(-3deg)}
+.hero p{margin:6px 0 0;font-weight:700}
+.step{padding:18px;display:flex;flex-direction:column;gap:14px}
+.step h2{font-size:24px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-size:18px;color:var(--ink)}
+.s1 .num{background:var(--blue)}.s2 .num{background:var(--coral)}.s3 .num{background:var(--mint)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px}
+.round{width:60px;height:60px;min-height:0;padding:0;font-family:var(--display);font-size:34px;line-height:1;background:var(--blue);color:var(--paper)}
+.round:disabled{background:#d9d6c8;color:#8a8776;cursor:default}
+.count{min-width:120px;text-align:center}
+.count b{display:block;font-family:var(--display);font-weight:400;font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
+.count small{font-size:15px;font-weight:700}
+.pick{background:var(--coral);color:var(--paper);font-size:19px;align-self:flex-start}
+.pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.note{margin:0;font-weight:700}
+.note.warn{color:#b3263c}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.thumb{position:relative;aspect-ratio:1;padding:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#eee}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb::after{content:"×";position:absolute;right:-3px;top:-3px;width:26px;height:26px;border:3px solid var(--ink);border-radius:0 9px 0 10px;background:var(--paper);font:700 18px/18px var(--body);text-align:center}
+.link{background:none;border:0;padding:6px 0;text-decoration:underline;font-weight:700;align-self:flex-start}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.seg button{min-height:56px;padding:0;font-family:var(--display);font-size:26px}
+.seg.themes{grid-template-columns:repeat(3,1fr)}
+.seg.themes button{flex-direction:column;gap:2px;min-height:84px;border-radius:20px;font-size:17px;letter-spacing:.3px}
+.seg.themes button i{font-style:normal;font-size:30px;line-height:1}
+.panel{display:flex;flex-direction:column;gap:14px}
+.check{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer}
+.check input{flex:none;width:28px;height:28px;accent-color:var(--violet)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.names label{display:flex;align-items:center;gap:10px}
+.names label span{flex:none;width:18px;height:18px;border:3px solid var(--ink);border-radius:50%;background:var(--c)}
+.names input{flex:1;min-width:0;min-height:50px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:700 18px var(--body)}
+.names input:focus{outline:4px solid var(--violet);outline-offset:2px}
+.seg button[aria-pressed="true"]{background:var(--mint);color:var(--paper);transform:translate(3px,4px);box-shadow:0 0 0 var(--ink)}
+.go{align-self:center;min-height:68px;padding:10px 54px;background:var(--violet);color:var(--paper);font-family:var(--display);font-weight:400;font-size:32px;letter-spacing:1px;box-shadow:5px 6px 0 var(--ink)}
+.privacy{margin:0;text-align:center;font-size:14px;font-weight:700;opacity:.8}
+</style>
+<main id="setup">
+ <div class="wrap">
+  <header class="hero">
+   <div class="fan" aria-hidden="true"><i>★</i><i>★</i><i>🙂</i></div>
+   <div>
+    <h1>Memory <span>photos</span></h1>
+    <p>Le jeu des paires avec vos photos à vous.</p>
+   </div>
+  </header>
+
+  <section class="step sticker s1">
+   <h2><span class="num">1</span>Combien de paires ?</h2>
+   <div class="stepper">
+    <button class="btn round" id="less" type="button" aria-label="Une paire de moins">−</button>
+    <div class="count" aria-live="polite"><b id="pairCount">10</b><small id="cardCount">20 cartes</small></div>
+    <button class="btn round" id="more" type="button" aria-label="Une paire de plus">+</button>
+   </div>
+  </section>
+
+  <section class="step sticker s2">
+   <h2><span class="num">2</span>Quelles cartes ?</h2>
+   <div class="seg themes" id="themes">
+    <button class="btn" type="button" data-t="photos" aria-pressed="true"><i aria-hidden="true">📷</i>Photos</button>
+    <button class="btn" type="button" data-t="letters" aria-pressed="false"><i aria-hidden="true">🔤</i>Lettres</button>
+    <button class="btn" type="button" data-t="animals" aria-pressed="false"><i aria-hidden="true">🦊</i>Animaux</button>
+   </div>
+   <div class="panel" id="photoPanel">
+    <label class="btn pick" for="files">Choisir des photos<input id="files" type="file" accept="image/*" multiple></label>
+    <p class="note" id="photoNote">Pas encore de photo : les cartes seront des dessins d'animaux.</p>
+    <div class="thumbs" id="thumbs"></div>
+    <button class="link" id="clear" type="button" hidden>Enlever toutes les photos</button>
+   </div>
+   <div class="panel" id="letterPanel" hidden>
+    <p class="note">Les lettres de l'alphabet sont tirées au hasard à chaque partie.</p>
+    <label class="check" for="mixCase"><input id="mixCase" type="checkbox">Associer la majuscule et la minuscule (A avec a)</label>
+   </div>
+   <div class="panel" id="animalPanel" hidden>
+    <p class="note">Vingt animaux à retrouver : renard, panda, pieuvre, dinosaure…</p>
+   </div>
+  </section>
+
+  <section class="step sticker s3">
+   <h2><span class="num">3</span>Combien de joueurs ?</h2>
+   <div class="seg" id="players">
+    <button class="btn" type="button" data-n="1" aria-pressed="true">1</button>
+    <button class="btn" type="button" data-n="2" aria-pressed="false">2</button>
+    <button class="btn" type="button" data-n="3" aria-pressed="false">3</button>
+    <button class="btn" type="button" data-n="4" aria-pressed="false">4</button>
+   </div>
+   <div class="names" id="names">
+    <label for="name1" style="--c:var(--coral)"><span></span><input id="name1" type="text" maxlength="12" placeholder="Prénom du joueur 1" autocomplete="off" autocapitalize="words"></label>
+    <label for="name2" style="--c:var(--blue)"><span></span><input id="name2" type="text" maxlength="12" placeholder="Prénom du joueur 2" autocomplete="off" autocapitalize="words"></label>
+    <label for="name3" style="--c:var(--mint)"><span></span><input id="name3" type="text" maxlength="12" placeholder="Prénom du joueur 3" autocomplete="off" autocapitalize="words"></label>
+    <label for="name4" style="--c:var(--violet)"><span></span><input id="name4" type="text" maxlength="12" placeholder="Prénom du joueur 4" autocomplete="off" autocapitalize="words"></label>
+   </div>
+  </section>
+
+  <button class="btn go" id="go" type="button">Jouer</button>
+  <p class="privacy">Vos photos restent sur cet appareil. Elles ne sont envoyées nulle part.</p>
+ </div>
+</main>
+
+<!-- ============ Écran de jeu ============ -->
+<style>
+#game{height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar .btn{min-height:44px;padding:6px 16px;font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.chip{display:flex;align-items:baseline;gap:6px;padding:5px 12px;border:3px solid var(--ink);border-radius:999px;background:var(--paper);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.chip b{font-family:var(--display);font-weight:400;font-size:20px}
+.chip.p0{--c:var(--coral)}.chip.p1{--c:var(--blue)}.chip.p2{--c:var(--mint)}.chip.p3{--c:var(--violet)}
+.chip.turn{background:var(--c);color:var(--paper);box-shadow:3px 4px 0 var(--ink);transform:translate(-2px,-2px)}
+#board{flex:1;min-height:0;position:relative}
+#grid{position:absolute;inset:0;display:grid;gap:var(--g);grid-template-columns:repeat(var(--cols),var(--s));grid-auto-rows:var(--s);justify-content:center;align-content:center}
+.card{padding:0;border:0;background:none;perspective:600px;width:var(--s);height:var(--s)}
+.in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .38s cubic-bezier(.3,1.4,.5,1)}
+.card.up .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border:3px solid var(--ink);border-radius:calc(var(--s)*.16);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;box-shadow:2px 3px 0 var(--ink)}
+.back{font-family:var(--display);font-size:calc(var(--s)*.5);color:var(--paper);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;
+ background:var(--c) radial-gradient(circle,#ffffff55 0 12%,transparent 13%) 0 0/calc(var(--s)*.25) calc(var(--s)*.25)}
+.card:nth-child(4n+1) .back{--c:var(--coral)}.card:nth-child(4n+2) .back{--c:var(--blue)}
+.card:nth-child(4n+3) .back{--c:var(--mint)}.card:nth-child(4n) .back{--c:var(--violet)}
+.front{transform:rotateY(180deg);background:var(--paper);font-size:calc(var(--s)*.6);line-height:1}
+.front img{width:100%;height:100%;object-fit:cover;display:block}
+.ltr{font-family:var(--display);font-size:calc(var(--s)*.7);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.card.done .face{border-color:var(--mint);box-shadow:0 0 0 3px var(--mint)}
+.card.done .in{animation:pop .45s}
+@keyframes pop{50%{transform:rotateY(180deg) scale(1.12)}}
+.card.done{cursor:default}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#win{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#1d1a4b99}
+.winbox{max-width:420px;width:100%;padding:26px 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;animation:drop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-40px) rotate(-4deg)}}
+.winbox h2{font-size:56px;line-height:1;color:var(--coral);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.winbox p{margin:0;font-weight:700;font-size:19px}
+.winbox .btn{width:100%}
+.winbox .again{background:var(--violet);color:var(--paper);font-family:var(--display);font-weight:400;font-size:24px;min-height:60px}
+</style>
+<main id="game" hidden>
+ <div class="bar">
+  <button class="btn" id="quit" type="button">← Réglages</button>
+  <div class="chips" id="chips" aria-live="polite"></div>
+ </div>
+ <div id="board"><div id="grid"></div></div>
+ <canvas id="fx" hidden></canvas>
+ <div id="win" hidden role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="winbox sticker">
+   <h2 id="winTitle">Bravo !</h2>
+   <p id="winText"></p>
+   <button class="btn again" id="again" type="button">Rejouer</button>
+   <button class="btn" id="change" type="button">Changer les réglages</button>
+  </div>
+ </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const MIN = 6, MAX = 20, MAX_PHOTOS = 60;
+const DRAWINGS = ['🐶','🐱','🦊','🐼','🐸','🦁','🐵','🐷','🐰','🐙','🦄','🐢','🐝','🦋','🐳','🦉','🐞','🦖','🐧','🐘'];
+const COLS = ['#ff5d73', '#3aa8ff', '#22c997', '#9b6bff'];
+const THEMES = ['photos', 'letters', 'animals'];
+const state = { pairs: 10, players: 1, theme: 'photos', mixCase: false, names: ['', '', '', ''], photos: [] };   // photos : {id, blob, url}
+const who = i => state.names[i].trim() || 'Joueur ' + (i + 1);
+const settings = () => ({ pairs: state.pairs, players: state.players, theme: state.theme, mixCase: state.mixCase, names: state.names });
+function apply(s) { if (!s) return;
+  if (s.pairs >= MIN && s.pairs <= MAX) state.pairs = s.pairs;
+  if (s.players >= 1 && s.players <= 4) state.players = s.players;
+  if (THEMES.includes(s.theme)) state.theme = s.theme;
+  if ('mixCase' in s) state.mixCase = !!s.mixCase;
+  if (Array.isArray(s.names)) state.names = [0, 1, 2, 3].map(i => String(s.names[i] || '').slice(0, 12)); }
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Photos gardées sur l'appareil (IndexedDB, si disponible) ---------- */
+let db = null;
+function openDB() { return new Promise(res => { try { const r = indexedDB.open('memory-photos', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' });
+  r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null); } catch (e) { res(null); } }); }
+function dbAll() { return new Promise(res => { if (!db) return res([]); try { const r = db.transaction('photos').objectStore('photos').getAll();
+  r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); } catch (e) { res([]); } }); }
+function dbDo(fn) { try { if (db) fn(db.transaction('photos', 'readwrite').objectStore('photos')); } catch (e) {} }
+
+/* Recadre en carré et réduit la photo pour qu'elle reste légère */
+function shrink(file) { return new Promise(res => { const url = URL.createObjectURL(file); const img = new Image();
+  img.onload = () => { try { const S = 480, c = document.createElement('canvas'); c.width = c.height = S;
+      const w = img.naturalWidth, h = img.naturalHeight, m = Math.min(w, h);
+      c.getContext('2d').drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, S, S);
+      c.toBlob(b => res(b), 'image/jpeg', .85); } catch (e) { res(null); }
+    URL.revokeObjectURL(url); };
+  img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+  img.src = url; }); }
+
+/* ---------- Écran de préparation ---------- */
+let failed = 0;
+function renderSetup() {
+  $('pairCount').textContent = state.pairs;
+  $('cardCount').textContent = state.pairs * 2 + ' cartes';
+  $('less').disabled = state.pairs <= MIN; $('more').disabled = state.pairs >= MAX;
+  document.querySelectorAll('#players button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === state.players)));
+  document.querySelectorAll('#themes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === state.theme)));
+  $('photoPanel').hidden = state.theme !== 'photos'; $('letterPanel').hidden = state.theme !== 'letters'; $('animalPanel').hidden = state.theme !== 'animals';
+  $('mixCase').checked = state.mixCase;
+  [1, 2, 3, 4].forEach(k => { const inp = $('name' + k); inp.parentElement.hidden = k > state.players; if (inp.value !== state.names[k - 1]) inp.value = state.names[k - 1]; });
+  const n = state.photos.length, miss = state.pairs - n, s = k => k > 1 ? 's' : '';
+  let t;
+  if (!n) t = "Pas encore de photo : les cartes seront des dessins d'animaux.";
+  else if (miss > 0) t = `${n} photo${s(n)} choisie${s(n)}. Il en manque ${miss} : ${miss > 1 ? 'ces paires seront' : 'cette paire sera'} en dessins.`;
+  else if (miss === 0) t = `${n} photos choisies. C'est le compte !`;
+  else t = `${n} photos choisies. À chaque partie, ${state.pairs} seront tirées au hasard.`;
+  if (failed) t += ` (${failed} photo${s(failed)} illisible${s(failed)}.)`;
+  $('photoNote').textContent = t;
+  $('clear').hidden = !n;
+  const box = $('thumbs'); box.textContent = '';
+  for (const p of state.photos) { const b = document.createElement('button'); b.type = 'button'; b.className = 'thumb';
+    b.setAttribute('aria-label', 'Enlever cette photo'); const i = new Image(); i.src = p.url; i.alt = ''; b.append(i);
+    b.onclick = () => { URL.revokeObjectURL(p.url); state.photos = state.photos.filter(x => x !== p); dbDo(s => s.delete(p.id)); renderSetup(); };
+    box.append(b); }
+}
+$('less').onclick = () => { state.pairs = Math.max(MIN, state.pairs - 1); renderSetup(); };
+$('more').onclick = () => { state.pairs = Math.min(MAX, state.pairs + 1); renderSetup(); };
+$('players').onclick = e => { const b = e.target.closest('button'); if (b) { state.players = +b.dataset.n; renderSetup(); } };
+$('themes').onclick = e => { const b = e.target.closest('button'); if (b) { state.theme = b.dataset.t; renderSetup(); } };
+$('mixCase').onchange = e => { state.mixCase = e.target.checked; };
+$('names').oninput = e => { const k = +e.target.id.slice(4); if (k) state.names[k - 1] = e.target.value; };
+$('clear').onclick = () => { state.photos.forEach(p => URL.revokeObjectURL(p.url)); state.photos = []; failed = 0; dbDo(s => s.clear()); renderSetup(); };
+$('files').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; failed = 0;
+  $('photoNote').textContent = 'Préparation des photos…';
+  for (const f of files) {
+    if (state.photos.length >= MAX_PHOTOS) break;
+    const blob = await shrink(f);
+    if (!blob) { failed++; continue; }
+    const p = { id: Date.now() + '-' + Math.random().toString(36).slice(2), blob, url: URL.createObjectURL(blob) };
+    state.photos.push(p); dbDo(s => s.put({ id: p.id, blob })); renderSetup();
+  }
+  renderSetup();
+};
+
+/* ---------- Partie ---------- */
+let G = null;
+function newGame() {
+  let faces = [];
+  if (state.theme === 'letters') faces = shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']).slice(0, state.pairs).map((L, i) =>
+    ({ ltr: L, col: COLS[i % 4], alt: state.mixCase ? { ltr: L.toLowerCase(), col: COLS[i % 4] } : null }));
+  else {
+    if (state.theme === 'photos') faces = shuffle(state.photos).slice(0, state.pairs).map(p => ({ img: p.url }));
+    const draws = shuffle(DRAWINGS); while (faces.length < state.pairs) faces.push({ txt: draws.pop() });
+  }
+  const deck = shuffle(faces.flatMap((f, k) => [{ k, f }, { k, f: f.alt || f }]));
+  G = { deck, open: [], lock: false, found: 0, moves: 0, turn: 0, scores: Array(state.players).fill(0) };
+  const grid = $('grid'); grid.textContent = '';
+  deck.forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.setAttribute('aria-label', 'Carte ' + (i + 1));
+    const front = c.f.img ? `<img src="${c.f.img}" alt="" draggable="false">` : c.f.ltr ? `<span class="ltr" style="color:${c.f.col}">${c.f.ltr}</span>` : c.f.txt;
+    b.innerHTML = `<span class="in"><span class="face back">?</span><span class="face front">${front}</span></span>`;
+    b.onclick = () => flip(i, b); c.el = b; grid.append(b);
+  });
+  $('win').hidden = true; $('fx').hidden = true;
+  $('setup').hidden = true; $('game').hidden = false;
+  renderChips(); layout();
+}
+function renderChips() {
+  const el = $('chips');
+  if (state.players === 1) el.innerHTML = `<span class="chip">Coups <b>${G.moves}</b></span><span class="chip">Paires <b>${G.found}/${state.pairs}</b></span>`;
+  else { el.textContent = ''; G.scores.forEach((s, i) => { const c = document.createElement('span'); c.className = `chip p${i}${i === G.turn ? ' turn' : ''}`;
+    const b = document.createElement('b'); b.textContent = s; c.append(who(i) + ' ', b); el.append(c); }); }
+}
+function flip(i, el) {
+  const c = G.deck[i];
+  if (G.lock || c.up || c.done) return;
+  c.up = true; el.classList.add('up'); G.open.push(c);
+  if (G.open.length < 2) return;
+  const [a, b] = G.open; G.open = []; G.moves++; G.lock = true;
+  if (a.k === b.k) {
+    G.found++; G.scores[G.turn]++;
+    setTimeout(() => { for (const x of [a, b]) { x.done = true; x.el.classList.add('done'); x.el.disabled = true; }
+      G.lock = false; renderChips(); if (G.found === state.pairs) setTimeout(win, 600); }, 420);
+  } else {
+    setTimeout(() => { for (const x of [a, b]) { x.up = false; x.el.classList.remove('up'); }
+      G.turn = (G.turn + 1) % state.players; G.lock = false; renderChips(); }, 1100);
+  }
+  renderChips();
+}
+/* Choisit le nombre de colonnes qui donne les plus grandes cartes possibles */
+function layout() {
+  if (!G) return; const box = $('board'), W = box.clientWidth, H = box.clientHeight, n = G.deck.length;
+  if (!W || !H) return;
+  const g = W < 500 ? 7 : 12; let best = { s: 0, cols: 1 };
+  for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols);
+    const s = Math.floor(Math.min((W - g * (cols - 1)) / cols, (H - g * (rows - 1)) / rows));
+    if (s > best.s) best = { s, cols }; }
+  const st = $('grid').style; st.setProperty('--s', Math.min(best.s, 220) + 'px'); st.setProperty('--cols', best.cols); st.setProperty('--g', g + 'px');
+}
+try { new ResizeObserver(layout).observe($('board')); } catch (e) { addEventListener('resize', layout); }
+
+function win() {
+  let t;
+  const solo = state.names[0].trim();
+  if (state.players === 1) t = solo ? `${solo} a trouvé toutes les paires en ${G.moves} coups.` : `Toutes les paires trouvées en ${G.moves} coups.`;
+  else { const top = Math.max(...G.scores), best = G.scores.map((s, i) => s === top ? who(i) : '').filter(Boolean), pl = top > 1 ? 's' : '';
+    t = best.length === 1 ? `${best[0]} gagne avec ${top} paire${pl} !`
+      : `Égalité entre ${best.slice(0, -1).join(', ')} et ${best[best.length - 1]}, avec ${top} paire${pl} chacun !`; }
+  $('winText').textContent = t; $('win').hidden = false; $('again').focus(); confetti();
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = $('fx'), x = c.getContext('2d'), r = Math.min(devicePixelRatio || 1, 2);
+  c.hidden = false; const W = c.width = innerWidth * r, H = c.height = innerHeight * r;
+  const cols = ['#ff5d73', '#3aa8ff', '#22c997', '#9b6bff', '#fffdf5'];
+  const P = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: -Math.random() * H * .6, vx: (Math.random() - .5) * 3 * r, vy: (2 + Math.random() * 4) * r,
+    s: (6 + Math.random() * 8) * r, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function tick(t) { x.clearRect(0, 0, W, H);
+    for (const p of P) { p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); x.restore(); }
+    if (t - t0 < 4500 && !c.hidden) requestAnimationFrame(tick); else { x.clearRect(0, 0, W, H); c.hidden = true; } })(t0);
+}
+function toSetup() { G = null; $('win').hidden = true; $('fx').hidden = true; $('game').hidden = true; $('setup').hidden = false; renderSetup(); }
+$('go').onclick = newGame; $('again').onclick = newGame; $('quit').onclick = toSetup; $('change').onclick = toSetup;
+
+/* ---------- Démarrage ---------- */
+async function boot(saved) {
+  try { apply(JSON.parse(localStorage.getItem('memory-reglages') || '{}')); } catch (e) {}
+  apply(saved);
+  renderSetup();
+  db = await openDB();
+  const rows = await dbAll();
+  if (rows.length && !state.photos.length) { state.photos = rows.filter(r => r.blob).map(r => ({ id: r.id, blob: r.blob, url: URL.createObjectURL(r.blob) })); renderSetup(); }
+}
+addEventListener('pagehide', () => { try { localStorage.setItem('memory-reglages', JSON.stringify(settings())); } catch (e) {} });
+boot();
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
