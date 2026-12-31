@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memory photos</title>
-<meta name="description" content="Le jeu des paires avec vos photos ou des animaux.">
+<meta name="description" content="Le jeu des paires avec vos photos, des animaux ou des éléments de la nature.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -71,7 +71,7 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .link{background:none;border:0;padding:6px 0;text-decoration:underline;font-weight:700;align-self:flex-start}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .seg button{min-height:56px;padding:0;font-family:var(--display);font-size:26px}
-.seg.themes{grid-template-columns:repeat(2,1fr)}
+.seg.themes{grid-template-columns:repeat(3,1fr)}
 .seg.themes button{flex-direction:column;gap:2px;min-height:84px;border-radius:20px;font-size:17px;letter-spacing:.3px}
 .seg.themes button i{font-style:normal;font-size:30px;line-height:1}
 .panel{display:flex;flex-direction:column;gap:14px}
@@ -108,6 +108,7 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
    <div class="seg themes" id="themes">
     <button class="btn" type="button" data-t="photos" aria-pressed="true"><i aria-hidden="true">📷</i>Photos</button>
     <button class="btn" type="button" data-t="animals" aria-pressed="false"><i aria-hidden="true">🦊</i>Animaux</button>
+    <button class="btn" type="button" data-t="nature" aria-pressed="false"><i aria-hidden="true">🌳</i>Nature</button>
    </div>
    <div class="panel" id="photoPanel">
     <label class="btn pick" for="files">Choisir des photos<input id="files" type="file" accept="image/*" multiple></label>
@@ -117,6 +118,9 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
    </div>
    <div class="panel" id="animalPanel" hidden>
     <p class="note">Vingt animaux à retrouver : renard, panda, pieuvre, dinosaure…</p>
+   </div>
+   <div class="panel" id="naturePanel" hidden>
+    <p class="note">Vingt éléments de la nature à retrouver : arbre, fleur, soleil, volcan, arc-en-ciel…</p>
    </div>
   </section>
 
@@ -197,7 +201,8 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 const $ = id => document.getElementById(id);
 const MIN = 6, MAX = 20, MAX_PHOTOS = 60;
 const DRAWINGS = ['🐶','🐱','🦊','🐼','🐸','🦁','🐵','🐷','🐰','🐙','🦄','🐢','🐝','🦋','🐳','🦉','🐞','🦖','🐧','🐘'];
-const THEMES = ['photos', 'animals'];
+const THEMES = ['photos', 'animals', 'nature'];
+const NATURE = ['🌳','🌴','🌵','🌻','🌷','🍄','🍁','🍀','🌈','☀️','🌙','⭐','☁️','❄️','🔥','🌊','⛰️','🌋','💧','⚡'];
 const state = { pairs: 10, players: 1, theme: 'photos', names: ['', '', '', ''], photos: [] };   // photos : {id, blob, url}
 const who = i => state.names[i].trim() || 'Joueur ' + (i + 1);
 const settings = () => ({ pairs: state.pairs, players: state.players, theme: state.theme, names: state.names });
@@ -235,7 +240,7 @@ function renderSetup() {
   $('less').disabled = state.pairs <= MIN; $('more').disabled = state.pairs >= MAX;
   document.querySelectorAll('#players button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === state.players)));
   document.querySelectorAll('#themes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === state.theme)));
-  $('photoPanel').hidden = state.theme !== 'photos'; $('animalPanel').hidden = state.theme !== 'animals';
+  $('photoPanel').hidden = state.theme !== 'photos'; $('animalPanel').hidden = state.theme !== 'animals'; $('naturePanel').hidden = state.theme !== 'nature';
   [1, 2, 3, 4].forEach(k => { const inp = $('name' + k); inp.parentElement.hidden = k > state.players; if (inp.value !== state.names[k - 1]) inp.value = state.names[k - 1]; });
   const n = state.photos.length, miss = state.pairs - n, s = k => k > 1 ? 's' : '';
   let t;
@@ -276,7 +281,7 @@ let G = null;
 function newGame() {
   let faces = [];
   if (state.theme === 'photos') faces = shuffle(state.photos).slice(0, state.pairs).map(p => ({ img: p.url }));
-  const draws = shuffle(DRAWINGS); while (faces.length < state.pairs) faces.push({ txt: draws.pop() });
+  const draws = shuffle(state.theme === 'nature' ? NATURE : DRAWINGS); while (faces.length < state.pairs) faces.push({ txt: draws.pop() });
   const deck = shuffle(faces.flatMap((f, k) => [{ k, f }, { k, f }]));
   G = { deck, open: [], lock: false, found: 0, moves: 0, turn: 0, scores: Array(state.players).fill(0) };
   const grid = $('grid'); grid.textContent = '';

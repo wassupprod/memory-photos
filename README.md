@@ -2,7 +2,7 @@
 
 Un jeu de memory pour les enfants, à jouer sur iPhone, iPad, Android ou ordinateur.
 
-- **Deux thèmes** : vos propres photos ou des animaux.
+- **Trois thèmes** : vos propres photos, des animaux ou des éléments de la nature.
 - **De 6 à 20 paires.**
 - **De 1 à 4 joueurs**, avec leurs prénoms et leurs scores.
 - **Fonctionne sans connexion** une fois installé.

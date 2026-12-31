@@ -1,6 +1,6 @@
 // Service worker : garde le jeu en cache pour qu'il fonctionne sans connexion.
 // Changez le numéro de version à chaque mise à jour du jeu pour vider l'ancien cache.
-const CACHE = 'memory-photos-v2';
+const CACHE = 'memory-photos-v3';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
